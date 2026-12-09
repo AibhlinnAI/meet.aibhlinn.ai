@@ -1,0 +1,52 @@
+# Publish meet.aibhlinn.ai: a copy of https://aibhlinn.ai with no price, no
+# offer and no link to a place of sale or to premium.aibhlinn.ai.
+# It is rebuilt from AibhlinnAI/aibhlinn.ai on every push here, once a day,
+# and by hand, so it follows the original. build.mjs fails the run if
+# anything about a sale survives, so a change to the original cannot leak one.
+name: Build and publish meet.aibhlinn.ai
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 19 * * *'   # daily, 19:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: AibhlinnAI/aibhlinn.ai
+          ref: main
+          path: source
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build the copy (fails if a price or Premium link survives)
+        run: node build.mjs source site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
