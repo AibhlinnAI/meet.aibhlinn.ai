@@ -19,8 +19,10 @@ const PREMIUM_WORD = /premium|paddle|foundation|black friday|pricing|subscri|A\$
 
 function sanitiseHtml(h) {
   const before = h;
-  // The offer blocks (hero line, section, card), Foundation paragraph included.
+  // The offer blocks (hero line, section, card), and the Foundation block,
+  // which sits outside them and stays up after the offer ends.
   h = h.replace(/<!-- OFFER:START -->[\s\S]*?<!-- OFFER:END -->\s*/g, '');
+  h = h.replace(/<!-- FOUNDATION:START -->[\s\S]*?<!-- FOUNDATION:END -->\s*/g, '');
   // Every comment: they hold internal notes that name the price and Premium.
   h = h.replace(/<!--[\s\S]*?-->\s*/g, '');
   // The Premium advert and the buttons that lead to it.
